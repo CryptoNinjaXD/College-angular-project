@@ -12,187 +12,413 @@ type TabType = 'all' | 'pending' | 'accepted' | 'rejected';
   selector: 'app-job-details',
   standalone: true,
   imports: [RouterLink, FormatDatePipe],
+  styles: [`
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    :host { display: block; font-family: 'DM Sans', sans-serif; }
+
+    .loading, .state-msg {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 50vh; text-align: center;
+      color: #bbb; font-size: 0.9rem; font-weight: 300; gap: 1rem;
+    }
+    .state-msg a { color: #e85d2f; text-decoration: none; font-weight: 500; }
+
+    /* ── SUCCESS ── */
+    .success-banner {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 12px; padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem; font-size: 0.88rem; color: #166534;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    /* ── PAGE HEADER ── */
+    .back-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.82rem; color: #bbb; text-decoration: none;
+      margin-bottom: 0.75rem; transition: color 0.2s;
+    }
+    .back-link:hover { color: #111; }
+
+    .page-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 1rem; margin-bottom: 1.75rem;
+    }
+    .page-header h1 {
+      font-family: 'Syne', sans-serif; font-size: 1.6rem;
+      font-weight: 800; color: #111; letter-spacing: -0.03em; margin: 0 0 0.25rem;
+    }
+    .page-header .posted { font-size: 0.82rem; color: #bbb; font-weight: 300; }
+
+    .badge-closed {
+      font-size: 0.78rem; font-weight: 600;
+      background: #f3f4f6; color: #6b7280;
+      padding: 0.35rem 0.85rem; border-radius: 100px;
+      white-space: nowrap;
+    }
+    .btn-close-job {
+      background: transparent; color: #e85d2f;
+      border: 1.5px solid #fdd5c7; border-radius: 100px;
+      padding: 0.55rem 1.1rem; font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .btn-close-job:hover { background: #fff7f4; border-color: #e85d2f; }
+    .btn-close-job:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 20px; padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif; font-size: 1rem;
+      font-weight: 800; color: #111; margin: 0 0 1.25rem;
+    }
+
+    /* ── JOB META ── */
+    .job-desc {
+      font-size: 0.88rem; color: #666; line-height: 1.7;
+      font-weight: 300; margin-bottom: 1.25rem;
+    }
+    .job-meta {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      padding-top: 1.1rem; border-top: 1px solid #f3f1ed;
+    }
+    .meta-key {
+      font-size: 0.7rem; font-weight: 600; color: #ccc;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.2rem;
+    }
+    .meta-val {
+      font-family: 'Syne', sans-serif; font-size: 0.9rem;
+      font-weight: 700; color: #111;
+    }
+    .meta-val.light {
+      font-family: 'DM Sans', sans-serif; font-weight: 400;
+      color: #555; font-size: 0.85rem;
+    }
+
+    /* ── CLOSED WARNING ── */
+    .closed-warning {
+      background: #fefce8; border: 1px solid #fde68a;
+      border-radius: 12px; padding: 0.85rem 1.1rem;
+      font-size: 0.85rem; color: #92400e;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; gap: 0.25rem;
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 12px; padding: 0.3rem;
+      margin-bottom: 1.25rem; width: fit-content;
+    }
+    .tab {
+      padding: 0.5rem 1.1rem; border-radius: 9px;
+      font-size: 0.82rem; font-weight: 500; color: #aaa;
+      background: transparent; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s; white-space: nowrap;
+    }
+    .tab.active { background: #111; color: #fff; font-weight: 600; }
+    .tab:not(.active):hover { color: #111; }
+
+    /* ── APPLICATION CARDS ── */
+    .app-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .app-card {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 16px; padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .app-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+
+    .app-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 1rem; margin-bottom: 1.1rem;
+    }
+    .app-name {
+      font-family: 'Syne', sans-serif; font-size: 1rem;
+      font-weight: 700; color: #111; margin: 0 0 0.2rem;
+    }
+    .app-meta { font-size: 0.78rem; color: #bbb; font-weight: 300; }
+
+    .app-right { text-align: right; flex-shrink: 0; }
+    .app-rate {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: #111; margin-bottom: 0.4rem;
+    }
+
+    /* badges */
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 600;
+      padding: 0.25rem 0.7rem; border-radius: 100px; white-space: nowrap;
+    }
+    .badge-pending  { background: #fef9c3; color: #854d0e; }
+    .badge-accepted { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-default  { background: #f3f4f6; color: #374151; }
+
+    /* app detail */
+    .app-detail { margin-bottom: 0.85rem; }
+    .detail-label {
+      font-size: 0.72rem; font-weight: 600; color: #bbb;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem;
+    }
+    .detail-text { font-size: 0.85rem; color: #555; line-height: 1.6; font-weight: 300; }
+
+    /* action buttons */
+    .app-actions {
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+      padding-top: 1rem; margin-top: 1rem;
+      border-top: 1px solid #f3f1ed;
+    }
+    .btn-accept {
+      background: #16a34a; color: #fff; border: none;
+      padding: 0.6rem 1.25rem; border-radius: 100px;
+      font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: 'Syne', sans-serif;
+      transition: opacity 0.2s;
+    }
+    .btn-accept:hover:not(:disabled) { opacity: 0.85; }
+    .btn-reject {
+      background: transparent; color: #dc2626;
+      border: 1.5px solid #fecaca; border-radius: 100px;
+      padding: 0.6rem 1.25rem; font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s;
+    }
+    .btn-reject:hover:not(:disabled) { background: #fff5f5; }
+    .btn-accept:disabled, .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── EMPTY ── */
+    .empty {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 16px; padding: 3rem;
+      text-align: center; color: #bbb;
+      font-size: 0.88rem; font-weight: 300;
+    }
+
+    /* ── DIALOG ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50; padding: 1.5rem;
+      animation: fadeIn 0.2s ease both;
+    }
+    .dialog {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 20px; padding: 2rem;
+      max-width: 420px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      animation: fadeUp 0.25s ease both;
+    }
+    .dialog h3 {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: #111; margin: 0 0 0.75rem;
+    }
+    .dialog p { font-size: 0.88rem; color: #888; font-weight: 300; line-height: 1.6; margin: 0 0 1.5rem; }
+    .dialog-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+    .btn-cancel-dialog {
+      padding: 0.65rem 1.25rem; border-radius: 100px;
+      border: 1.5px solid #e5e2db; background: transparent;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+      color: #888; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-cancel-dialog:hover { border-color: #111; color: #111; }
+    .btn-confirm-close {
+      padding: 0.65rem 1.25rem; border-radius: 100px;
+      background: #e85d2f; border: none; color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-confirm-close:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;
+    }
+    .section-head h2 {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: #111; margin: 0;
+    }
+    .count-badge {
+      font-size: 0.72rem; font-weight: 600;
+      background: #f3f1ed; color: #888;
+      padding: 0.2rem 0.6rem; border-radius: 100px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (max-width: 640px) {
+      .page-header { flex-direction: column; }
+      .job-meta { gap: 1rem; }
+      .app-top { flex-direction: column; }
+      .app-right { text-align: left; }
+    }
+  `],
   template: `
     @if (loading) {
-      <div class="flex items-center justify-center min-h-[60vh]">
-        <p class="text-gray-500">Loading...</p>
-      </div>
+      <div class="loading">Loading job details...</div>
     } @else if (!job) {
-      <div class="text-center py-12">
-        <p class="text-gray-500 mb-4">Job not found</p>
-        <a routerLink="/my-jobs" class="text-[var(--foreground)] hover:underline">Back to My Jobs</a>
+      <div class="state-msg">
+        <span>Job not found.</span>
+        <a routerLink="/my-jobs">← Back to My Jobs</a>
       </div>
     } @else {
-      <div class="space-y-6">
-        <!-- Success Message -->
-        @if (successMessage) {
-          <div class="bg-green-50 border border-green-200 rounded-md p-4">
-            <p class="text-green-700">{{ successMessage }}</p>
-          </div>
-        }
 
-        <!-- Header -->
-        <div class="flex justify-between items-start">
-          <div>
-            <a routerLink="/my-jobs" class="text-sm text-gray-500 hover:text-[var(--foreground)] mb-2 inline-block">
-              ← Back to My Jobs
-            </a>
-            <h1 class="text-2xl font-bold text-[var(--foreground)]">{{ job.title }}</h1>
-            <p class="text-gray-500 mt-1">Posted on {{ job.postedDate | formatDate }}</p>
-          </div>
-          @if (job.status === 'active') {
-            <button (click)="showCloseConfirmation = true" [disabled]="isClosing"
-              class="px-4 py-2 border border-red-500/50 text-red-600 rounded-md text-sm font-medium hover:bg-red-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-              {{ isClosing ? 'Closing...' : 'Close Job' }}
-            </button>
-          } @else {
-            <span class="px-3 py-1 text-sm rounded-full bg-gray-100 text-gray-800">Closed</span>
-          }
-        </div>
+      @if (successMessage) {
+        <div class="success-banner">✅ {{ successMessage }}</div>
+      }
 
-        <!-- Job Details -->
-        <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-6">
-          <h2 class="text-lg font-semibold text-[var(--foreground)] mb-4">Job Details</h2>
-          <div class="space-y-4">
-            <div>
-              <h3 class="text-sm font-medium text-gray-500 mb-1">Description</h3>
-              <p class="text-[var(--foreground)]">{{ job.description }}</p>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <div>
-                <h3 class="text-sm font-medium text-gray-500 mb-1">Category</h3>
-                <p class="text-[var(--foreground)]">{{ job.category }}</p>
-              </div>
-              <div>
-                <h3 class="text-sm font-medium text-gray-500 mb-1">Budget</h3>
-                <p class="text-[var(--foreground)] font-semibold">₹{{ job.budget }}</p>
-              </div>
-              <div>
-                <h3 class="text-sm font-medium text-gray-500 mb-1">Duration</h3>
-                <p class="text-[var(--foreground)]">{{ job.duration }}</p>
-              </div>
-              <div>
-                <h3 class="text-sm font-medium text-gray-500 mb-1">Experience Level</h3>
-                <p class="text-[var(--foreground)] capitalize">{{ job.experienceLevel }}</p>
-              </div>
-              <div>
-                <h3 class="text-sm font-medium text-gray-500 mb-1">Applications</h3>
-                <p class="text-[var(--foreground)]">{{ applicationsList.length }} total</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Applications -->
+      <!-- Header -->
+      <a routerLink="/my-jobs" class="back-link">← My Jobs</a>
+      <div class="page-header">
         <div>
-          <h2 class="text-xl font-semibold text-[var(--foreground)] mb-4">
-            Applications ({{ applicationsList.length }})
-          </h2>
-
-          @if (job.status === 'closed') {
-            <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-              <p class="text-sm text-yellow-700">This job is closed. You can no longer accept or reject applications.</p>
-            </div>
-          }
-
-          <!-- Tabs -->
-          <div class="flex gap-4 mb-6 border-b border-gray-200">
-            @for (tab of tabs; track tab.value) {
-              <button (click)="activeTab = tab.value"
-                class="pb-2 px-1 transition-colors"
-                [class.border-b-2]="activeTab === tab.value"
-                [class.border-[var(--foreground)]]="activeTab === tab.value"
-                [class.text-[var(--foreground)]]="activeTab === tab.value"
-                [class.font-medium]="activeTab === tab.value"
-                [class.text-gray-500]="activeTab !== tab.value">
-                {{ tab.label }} ({{ tab.count }})
-              </button>
-            }
-          </div>
-
-          <!-- Applications List -->
-          <div class="space-y-4">
-            @if (filteredApplications.length === 0) {
-              <div class="text-center py-8 bg-[var(--background)] border border-gray-200 rounded-lg">
-                <p class="text-gray-500">
-                  {{ activeTab === 'all' ? 'No applications yet' : 'No ' + activeTab + ' applications' }}
-                </p>
-              </div>
-            } @else {
-              @for (application of filteredApplications; track application._id) {
-                <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-6">
-                  <div class="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 class="text-lg font-semibold text-[var(--foreground)]">{{ application.employeeName }}</h3>
-                      <p class="text-sm text-gray-500">
-                        {{ application.employeeEmail }} &bull; {{ application.employeeUniversity }}
-                      </p>
-                      <p class="text-sm text-gray-500 mt-1">Applied {{ application.appliedDate | formatDate }}</p>
-                    </div>
-                    <div class="text-right">
-                      <p class="text-lg font-semibold text-[var(--foreground)]">₹{{ application.proposedRate }}</p>
-                      <span class="inline-block mt-1 px-2 py-1 text-xs rounded-full"
-                        [class]="getStatusClass(application.status)">
-                        {{ capitalize(application.status) }}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="space-y-3">
-                    @if (application.experience) {
-                      <div>
-                        <h4 class="text-sm font-medium text-gray-500 mb-1">Experience</h4>
-                        <p class="text-sm text-[var(--foreground)]">{{ application.experience }}</p>
-                      </div>
-                    }
-                    <div>
-                      <h4 class="text-sm font-medium text-gray-500 mb-1">Cover Letter</h4>
-                      <p class="text-sm text-[var(--foreground)]">{{ application.coverLetter }}</p>
-                    </div>
-                  </div>
-
-                  @if (application.status === 'pending' && job.status === 'active') {
-                    <div class="flex gap-2 mt-4 pt-4 border-t border-gray-200">
-                      <button (click)="handleStatusUpdate(application._id, 'accepted')"
-                        [disabled]="processingId === application._id"
-                        class="px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                        {{ processingId === application._id ? 'Processing...' : 'Accept Application' }}
-                      </button>
-                      <button (click)="handleStatusUpdate(application._id, 'rejected')"
-                        [disabled]="processingId === application._id"
-                        class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                        {{ processingId === application._id ? 'Processing...' : 'Reject Application' }}
-                      </button>
-                    </div>
-                  }
-                </div>
-              }
-            }
-          </div>
+          <h1>{{ job.title }}</h1>
+          <div class="posted">Posted {{ job.postedDate | formatDate }}</div>
         </div>
-
-        <!-- Close Confirmation Dialog -->
-        @if (showCloseConfirmation) {
-          <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div class="bg-[var(--background)] border border-gray-300 rounded-lg p-6 max-w-md w-full">
-              <h3 class="text-lg font-semibold text-[var(--foreground)] mb-3">Close Job</h3>
-              <p class="text-gray-600 mb-6">
-                Are you sure you want to close this job? This action cannot be undone and the job will no longer accept applications.
-              </p>
-              <div class="flex gap-3 justify-end">
-                <button (click)="showCloseConfirmation = false"
-                  class="px-4 py-2 border border-gray-300 text-[var(--foreground)] rounded-md font-medium hover:bg-gray-50 transition-colors">
-                  Cancel
-                </button>
-                <button (click)="handleCloseJob()" [disabled]="isClosing"
-                  class="px-4 py-2 bg-red-600 text-white rounded-md font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                  {{ isClosing ? 'Closing...' : 'Yes, Close Job' }}
-                </button>
-              </div>
-            </div>
-          </div>
+        @if (job.status === 'active') {
+          <button class="btn-close-job" (click)="showCloseConfirmation = true" [disabled]="isClosing">
+            {{ isClosing ? 'Closing...' : 'Close Job' }}
+          </button>
+        } @else {
+          <span class="badge-closed">Closed</span>
         }
       </div>
+
+      <!-- Job Details Card -->
+      <div class="card">
+        <div class="card-title">Job Details</div>
+        <div class="job-desc">{{ job.description }}</div>
+        <div class="job-meta">
+          <div>
+            <div class="meta-key">Category</div>
+            <div class="meta-val light">{{ job.category }}</div>
+          </div>
+          <div>
+            <div class="meta-key">Budget</div>
+            <div class="meta-val">₹{{ job.budget }}</div>
+          </div>
+          <div>
+            <div class="meta-key">Duration</div>
+            <div class="meta-val light">{{ job.duration }}</div>
+          </div>
+          <div>
+            <div class="meta-key">Experience</div>
+            <div class="meta-val light" style="text-transform:capitalize">{{ job.experienceLevel }}</div>
+          </div>
+          <div>
+            <div class="meta-key">Applications</div>
+            <div class="meta-val">{{ applicationsList.length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications Section -->
+      <div class="section-head">
+        <h2>Applications</h2>
+        <span class="count-badge">{{ applicationsList.length }}</span>
+      </div>
+
+      @if (job.status === 'closed') {
+        <div class="closed-warning">
+          This job is closed. You can no longer accept or reject applications.
+        </div>
+      }
+
+      <!-- Tabs -->
+      <div class="tabs">
+        @for (tab of tabs; track tab.value) {
+          <button class="tab" [class.active]="activeTab === tab.value"
+            (click)="activeTab = tab.value">
+            {{ tab.label }} ({{ tab.count }})
+          </button>
+        }
+      </div>
+
+      <!-- Applications List -->
+      @if (filteredApplications.length === 0) {
+        <div class="empty">
+          {{ activeTab === 'all' ? 'No applications yet.' : 'No ' + activeTab + ' applications.' }}
+        </div>
+      } @else {
+        <div class="app-list">
+          @for (application of filteredApplications; track application._id) {
+            <div class="app-card">
+              <div class="app-top">
+                <div>
+                  <div class="app-name">{{ application.employeeName }}</div>
+                  <div class="app-meta">
+                    {{ application.employeeEmail }}
+                    @if (application.employeeUniversity) { · {{ application.employeeUniversity }} }
+                  </div>
+                  <div class="app-meta" style="margin-top:0.15rem">
+                    Applied {{ application.appliedDate | formatDate }}
+                  </div>
+                </div>
+                <div class="app-right">
+                  <div class="app-rate">₹{{ application.proposedRate }}</div>
+                  <span class="badge" [class]="getBadgeClass(application.status)">
+                    {{ capitalize(application.status) }}
+                  </span>
+                </div>
+              </div>
+
+              @if (application.experience) {
+                <div class="app-detail">
+                  <div class="detail-label">Experience</div>
+                  <div class="detail-text">{{ application.experience }}</div>
+                </div>
+              }
+              <div class="app-detail">
+                <div class="detail-label">Cover Letter</div>
+                <div class="detail-text">{{ application.coverLetter }}</div>
+              </div>
+
+              @if (application.status === 'pending' && job.status === 'active') {
+                <div class="app-actions">
+                  <button class="btn-accept"
+                    (click)="handleStatusUpdate(application._id, 'accepted')"
+                    [disabled]="processingId === application._id">
+                    {{ processingId === application._id ? 'Processing...' : '✓ Accept' }}
+                  </button>
+                  <button class="btn-reject"
+                    (click)="handleStatusUpdate(application._id, 'rejected')"
+                    [disabled]="processingId === application._id">
+                    {{ processingId === application._id ? 'Processing...' : 'Reject' }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Close Confirm Dialog -->
+      @if (showCloseConfirmation) {
+        <div class="overlay">
+          <div class="dialog">
+            <h3>Close this job?</h3>
+            <p>This action cannot be undone. The job will no longer accept new applications.</p>
+            <div class="dialog-actions">
+              <button class="btn-cancel-dialog" (click)="showCloseConfirmation = false">Cancel</button>
+              <button class="btn-confirm-close" (click)="handleCloseJob()" [disabled]="isClosing">
+                {{ isClosing ? 'Closing...' : 'Yes, Close Job' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     }
   `,
 })
@@ -212,8 +438,8 @@ export class JobDetailsComponent implements OnInit {
 
   get tabs() {
     return [
-      { value: 'all' as TabType, label: 'All', count: this.applicationsList.length },
-      { value: 'pending' as TabType, label: 'Pending', count: this.applicationsList.filter(a => a.status === 'pending').length },
+      { value: 'all'      as TabType, label: 'All',      count: this.applicationsList.length },
+      { value: 'pending'  as TabType, label: 'Pending',  count: this.applicationsList.filter(a => a.status === 'pending').length },
       { value: 'accepted' as TabType, label: 'Accepted', count: this.applicationsList.filter(a => a.status === 'accepted').length },
       { value: 'rejected' as TabType, label: 'Rejected', count: this.applicationsList.filter(a => a.status === 'rejected').length },
     ];
@@ -236,7 +462,6 @@ export class JobDetailsComponent implements OnInit {
       ]);
       this.job = job;
       this.applicationsList = apps;
-
       const user = this.auth.user()!;
       if (user.userType !== 'employer' || job.employerId !== user.id) {
         this.router.navigate(['/dashboard']);
@@ -258,9 +483,7 @@ export class JobDetailsComponent implements OnInit {
       await this.fetchData(jobId);
       this.successMessage = `Application ${newStatus} successfully`;
       setTimeout(() => { this.successMessage = null; this.cdr.markForCheck(); }, 3000);
-    } catch (error) {
-      console.error('Error updating application:', error);
-    }
+    } catch (error) { console.error('Error updating application:', error); }
     this.processingId = null;
     this.cdr.markForCheck();
   }
@@ -273,9 +496,7 @@ export class JobDetailsComponent implements OnInit {
       if (this.job) this.job = { ...this.job, status: 'closed' };
       this.successMessage = 'Job closed successfully';
       setTimeout(() => { this.successMessage = null; this.cdr.markForCheck(); }, 3000);
-    } catch (error) {
-      console.error('Error closing job:', error);
-    }
+    } catch (error) { console.error('Error closing job:', error); }
     this.isClosing = false;
     this.showCloseConfirmation = false;
     this.cdr.markForCheck();
@@ -283,12 +504,12 @@ export class JobDetailsComponent implements OnInit {
 
   capitalize(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-  getStatusClass(status: string) {
+  getBadgeClass(status: string) {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'accepted': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'pending':  return 'badge badge-pending';
+      case 'accepted': return 'badge badge-accepted';
+      case 'rejected': return 'badge badge-rejected';
+      default:         return 'badge badge-default';
     }
   }
 }

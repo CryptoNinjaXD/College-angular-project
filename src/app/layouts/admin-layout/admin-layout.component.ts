@@ -6,78 +6,159 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-admin-layout',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  styles: [`
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    :host { display: block; font-family: 'DM Sans', sans-serif; }
+
+    .layout { min-height: 100vh; background: #f7f5f0; display: flex; }
+
+    /* ── SIDEBAR ── */
+    aside {
+      position: fixed; inset-y: 0; left: 0;
+      width: 240px; background: #111;
+      display: flex; flex-direction: column;
+      z-index: 50;
+    }
+
+    .sidebar-brand {
+      padding: 1.5rem 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .brand-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.15rem; color: #fff; letter-spacing: -0.03em;
+    }
+    .brand-logo span { color: #e85d2f; }
+    .brand-sub {
+      font-size: 0.72rem; color: rgba(255,255,255,0.3);
+      font-weight: 400; margin-top: 0.2rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+
+    /* nav links */
+    .sidebar-nav {
+      flex: 1; padding: 1.25rem 0.75rem;
+      display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.85rem; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 400; color: rgba(255,255,255,0.45);
+      text-decoration: none; transition: background 0.2s, color 0.2s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+    .nav-item.active { background: #e85d2f; color: #fff; font-weight: 600; }
+    .nav-item.active .nav-icon { opacity: 1; }
+    .nav-icon { font-size: 1rem; opacity: 0.5; transition: opacity 0.2s; }
+    .nav-item:hover .nav-icon { opacity: 0.8; }
+
+    /* sidebar footer */
+    .sidebar-foot {
+      padding: 1rem 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .sidebar-user {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.6rem 0.85rem; margin-bottom: 0.4rem;
+    }
+    .avatar-sm {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #e85d2f; display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+    .user-info { }
+    .user-name { font-size: 0.82rem; font-weight: 500; color: rgba(255,255,255,0.8); }
+    .user-role { font-size: 0.68rem; color: rgba(255,255,255,0.3); font-weight: 300; }
+
+    .btn-logout {
+      display: flex; align-items: center; gap: 0.75rem;
+      width: 100%; padding: 0.6rem 0.85rem; border-radius: 10px;
+      background: transparent; border: none; cursor: pointer;
+      font-size: 0.85rem; color: rgba(255,255,255,0.35);
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s; text-align: left;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); }
+
+    /* ── MAIN ── */
+    .main-wrap { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+
+    /* top bar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247,245,240,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .page-title {
+      font-family: 'Syne', sans-serif; font-size: 1.05rem;
+      font-weight: 800; color: #111; letter-spacing: -0.02em;
+    }
+    .header-right { display: flex; align-items: center; gap: 0.65rem; }
+    .header-name { font-size: 0.82rem; color: #888; font-weight: 300; }
+    .header-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #e85d2f; display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 800; color: #fff;
+    }
+
+    main { padding: 2rem; flex: 1; }
+  `],
   template: `
-    <div class="min-h-screen bg-gray-100">
-      <!-- Sidebar -->
-      <aside class="fixed inset-y-0 left-0 w-64 bg-[#1e293b] text-white flex flex-col z-50">
-        <div class="p-6 border-b border-gray-700">
-          <h1 class="text-xl font-bold text-white">Skill Orbit</h1>
-          <p class="text-sm text-gray-400 mt-1">Admin Panel</p>
+    <div class="layout">
+
+      <!-- SIDEBAR -->
+      <aside>
+        <div class="sidebar-brand">
+          <div class="brand-logo">Skill<span>Orbit</span></div>
+          <div class="brand-sub">Admin Panel</div>
         </div>
 
-        <nav class="flex-1 p-4 space-y-2">
-          <a
-            routerLink="/admin"
-            routerLinkActive="bg-[var(--primary)] text-white"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-            <span>Dashboard</span>
+        <nav class="sidebar-nav">
+          <a routerLink="/admin" routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+            <span class="nav-icon">⊞</span> Dashboard
           </a>
-
-          <a
-            routerLink="/admin/users"
-            routerLinkActive="bg-[var(--primary)] text-white"
-            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-            <span>Users</span>
+          <a routerLink="/admin/users" routerLinkActive="active" class="nav-item">
+            <span class="nav-icon">👥</span> Users
           </a>
-
-          <a
-            routerLink="/admin/jobs"
-            routerLinkActive="bg-[var(--primary)] text-white"
-            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-            <span>Jobs</span>
+          <a routerLink="/admin/jobs" routerLinkActive="active" class="nav-item">
+            <span class="nav-icon">💼</span> Jobs
           </a>
         </nav>
 
-        <div class="p-4 border-t border-gray-700">
-          <button
-            (click)="handleLogout()"
-            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors w-full"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-            <span>Logout</span>
+        <div class="sidebar-foot">
+          <div class="sidebar-user">
+            <div class="avatar-sm">{{ auth.user()?.name?.charAt(0)?.toUpperCase() }}</div>
+            <div class="user-info">
+              <div class="user-name">{{ auth.user()?.name }}</div>
+              <div class="user-role">Administrator</div>
+            </div>
+          </div>
+          <button class="btn-logout" (click)="handleLogout()">
+            <span>↩</span> Logout
           </button>
         </div>
       </aside>
 
-      <!-- Main Content -->
-      <div class="ml-64">
-        <!-- Header -->
-        <header class="sticky top-0 z-40 bg-white border-b border-gray-200 px-8 py-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-800">{{ pageTitle }}</h2>
-            <div class="flex items-center space-x-3">
-              <span class="text-sm text-gray-600">{{ auth.user()?.name }}</span>
-              <div class="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center">
-                <span class="text-white text-sm font-medium">
-                  {{ auth.user()?.name?.charAt(0)?.toUpperCase() }}
-                </span>
-              </div>
-            </div>
+      <!-- MAIN -->
+      <div class="main-wrap">
+        <header>
+          <div class="page-title">{{ pageTitle }}</div>
+          <div class="header-right">
+            <span class="header-name">{{ auth.user()?.name }}</span>
+            <div class="header-avatar">{{ auth.user()?.name?.charAt(0)?.toUpperCase() }}</div>
           </div>
         </header>
 
-        <!-- Page Content -->
-        <main class="p-8">
+        <main>
           <router-outlet />
         </main>
       </div>
+
     </div>
   `,
 })
@@ -88,7 +169,7 @@ export class AdminLayoutComponent {
     const url = this.router.url;
     if (url === '/admin' || url === '/admin/') return 'Dashboard';
     if (url.includes('/admin/users')) return 'User Management';
-    if (url.includes('/admin/jobs')) return 'Job Management';
+    if (url.includes('/admin/jobs'))  return 'Job Management';
     return 'Admin';
   }
 

@@ -11,123 +11,262 @@ import { FormatDatePipe } from '../../pipes/format-date.pipe';
   selector: 'app-employer-dashboard',
   standalone: true,
   imports: [RouterLink, StatsCardComponent, FormatDatePipe],
+  styles: [`
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    :host { display: block; font-family: 'DM Sans', sans-serif; }
+
+    /* ── LOADING ── */
+    .loading {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 60vh; color: #bbb; font-size: 0.9rem; font-weight: 300;
+    }
+
+    /* ── WELCOME ── */
+    .welcome-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+    .welcome h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem; font-weight: 800;
+      color: #111; letter-spacing: -0.03em; margin: 0 0 0.25rem;
+    }
+    .welcome h1 span { color: #e85d2f; }
+    .welcome p { font-size: 0.9rem; color: #999; font-weight: 300; margin: 0; }
+    .btn-post {
+      background: #e85d2f; color: #fff;
+      padding: 0.7rem 1.4rem; border-radius: 100px;
+      font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700;
+      text-decoration: none; white-space: nowrap;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(232,93,47,0.3);
+    }
+    .btn-post:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,93,47,0.4); }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 16px; padding: 1.25rem 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+    .stat-label {
+      font-size: 0.75rem; font-weight: 600; color: #aaa;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-family: 'Syne', sans-serif; font-size: 1.75rem;
+      font-weight: 800; color: #111; letter-spacing: -0.03em; line-height: 1;
+    }
+    .stat-value.accent { color: #e85d2f; }
+    .stat-sub { font-size: 0.78rem; color: #bbb; font-weight: 300; margin-top: 0.3rem; }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem;
+    }
+    .section-head h2 {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: #111; letter-spacing: -0.02em; margin: 0;
+    }
+
+    /* ── ACTIVE JOBS ── */
+    .jobs-panel {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 16px; overflow: hidden; margin-bottom: 2rem;
+    }
+    .job-row {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #f3f1ed;
+    }
+    .job-row:last-child { border-bottom: none; }
+    .job-row-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem;
+    }
+    .job-row-title {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem;
+      font-weight: 700; color: #111; margin: 0;
+    }
+    .badge-active {
+      font-size: 0.72rem; font-weight: 600;
+      background: #dcfce7; color: #166534;
+      padding: 0.2rem 0.65rem; border-radius: 100px; white-space: nowrap;
+    }
+    .job-desc {
+      font-size: 0.82rem; color: #aaa; font-weight: 300;
+      line-height: 1.5; margin: 0 0 0.75rem;
+    }
+    .job-row-foot {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .job-stats { display: flex; gap: 1.5rem; }
+    .job-stat { font-size: 0.82rem; color: #bbb; font-weight: 300; }
+    .job-stat b { color: #111; font-weight: 600; }
+    .link-view {
+      font-size: 0.82rem; color: #e85d2f;
+      text-decoration: none; font-weight: 500;
+    }
+    .link-view:hover { text-decoration: underline; }
+
+    .empty-panel {
+      background: #fff; border: 1px solid #ede9e3; border-radius: 16px;
+      padding: 3rem; text-align: center; color: #bbb;
+      font-size: 0.88rem; font-weight: 300; margin-bottom: 2rem;
+    }
+
+    /* ── APPLICATIONS TABLE ── */
+    .table-wrap {
+      background: #fff; border: 1px solid #ede9e3;
+      border-radius: 16px; overflow: hidden; margin-bottom: 2rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid #f3f1ed; }
+    th {
+      padding: 0.85rem 1.25rem; text-align: left;
+      font-size: 0.72rem; font-weight: 600; color: #bbb;
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+    tbody tr { border-bottom: 1px solid #f3f1ed; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf9; }
+    td { padding: 1rem 1.25rem; }
+    .td-name {
+      font-family: 'Syne', sans-serif; font-size: 0.88rem;
+      font-weight: 700; color: #111;
+    }
+    .td-job { font-size: 0.85rem; color: #666; font-weight: 300; }
+    .td-rate {
+      font-family: 'Syne', sans-serif; font-size: 0.88rem;
+      font-weight: 700; color: #111;
+    }
+    .td-date { font-size: 0.82rem; color: #bbb; font-weight: 300; }
+    .td-action a {
+      font-size: 0.82rem; color: #e85d2f;
+      text-decoration: none; font-weight: 500;
+    }
+    .td-action a:hover { text-decoration: underline; }
+    .table-empty {
+      padding: 3rem; text-align: center;
+      color: #bbb; font-size: 0.88rem; font-weight: 300;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .welcome-row { flex-direction: column; }
+      table { display: block; overflow-x: auto; }
+    }
+  `],
   template: `
     @if (loading) {
-      <div class="flex items-center justify-center min-h-[60vh]">
-        <p class="text-gray-500">Loading...</p>
-      </div>
+      <div class="loading">Loading your dashboard...</div>
     } @else {
-      <div class="space-y-6">
-        <!-- Welcome Section -->
-        <div class="flex justify-between items-start">
-          <div>
-            <h1 class="text-2xl font-bold text-[var(--foreground)]">
-              Welcome back, {{ user.name }}!
-            </h1>
-            <p class="text-gray-500 mt-1">
-              Manage your jobs and find talented employees
-            </p>
+      <div>
+
+        <!-- Welcome -->
+        <div class="welcome-row">
+          <div class="welcome">
+            <h1>Hey, <span>{{ user.name }}</span> 👋</h1>
+            <p>Manage your jobs and find talented students</p>
           </div>
-          <a routerLink="/post-job"
-            class="px-4 py-2 text-white rounded-md font-medium transition-colors"
-            style="background-color: var(--primary)">
-            Post New Job
-          </a>
+          <a routerLink="/post-job" class="btn-post">+ Post New Job</a>
         </div>
 
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <app-stats-card title="Active Jobs" [value]="activeJobsCount"
-            description="Currently hiring"
-            iconPath="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          <app-stats-card title="Total Applications" [value]="totalApplications"
-            description="Across all jobs" [trendValue]="25" [trendPositive]="true"
-            iconPath="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          <app-stats-card title="Employees Hired" [value]="user.totalHired || 0"
-            [trendValue]="10" [trendPositive]="true"
-            iconPath="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-          <app-stats-card title="Total Spent" [value]="'₹' + totalSpent.toLocaleString()"
-            description="On completed jobs"
-            iconPath="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Jobs</div>
+            <div class="stat-value accent">{{ activeJobsCount }}</div>
+            <div class="stat-sub">Currently hiring</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Applications</div>
+            <div class="stat-value">{{ totalApplications }}</div>
+            <div class="stat-sub">Across all jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Students Hired</div>
+            <div class="stat-value">{{ user.totalHired || 0 }}</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-value">₹{{ totalSpent.toLocaleString() }}</div>
+            <div class="stat-sub">Completed jobs</div>
+          </div>
         </div>
 
         <!-- Active Jobs -->
-        <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-6">
-          <h3 class="text-lg font-semibold text-[var(--foreground)] mb-4">Your Active Jobs</h3>
-          <div class="space-y-4">
+        <div class="section-head">
+          <h2>Your Active Jobs</h2>
+        </div>
+
+        @if (activeJobs.length > 0) {
+          <div class="jobs-panel">
             @for (job of activeJobs; track job._id) {
-              <div class="border-b border-gray-200 pb-4 last:border-0">
-                <div class="flex justify-between items-start mb-2">
-                  <h4 class="font-medium text-[var(--foreground)]">{{ job.title }}</h4>
-                  <span class="text-sm px-2 py-1 bg-green-100 text-green-800 rounded-full">Active</span>
+              <div class="job-row">
+                <div class="job-row-top">
+                  <div class="job-row-title">{{ job.title }}</div>
+                  <span class="badge-active">Active</span>
                 </div>
-                <p class="text-sm text-gray-500 mb-3">{{ job.description }}</p>
-                <div class="flex items-center justify-between text-sm">
-                  <div class="flex gap-4">
-                    <span class="text-gray-500">
-                      <strong class="text-[var(--foreground)]">{{ job.applicationsCount }}</strong> applications
-                    </span>
-                    <span class="text-gray-500">
-                      Budget: <strong class="text-[var(--foreground)]">₹{{ job.budget }}</strong>
-                    </span>
+                <p class="job-desc">{{ job.description }}</p>
+                <div class="job-row-foot">
+                  <div class="job-stats">
+                    <span class="job-stat"><b>{{ job.applicationsCount }}</b> applications</span>
+                    <span class="job-stat">Budget: <b>₹{{ job.budget }}</b></span>
                   </div>
-                  <a [routerLink]="['/jobs', job._id]" class="hover:underline" style="color: var(--primary)">
-                    View Details →
-                  </a>
+                  <a [routerLink]="['/jobs', job._id]" class="link-view">View Details →</a>
                 </div>
               </div>
             }
-            @if (activeJobs.length === 0) {
-              <p class="text-gray-500 text-sm">No active jobs. Post a new job to get started!</p>
-            }
           </div>
+        } @else {
+          <div class="empty-panel">No active jobs yet. Post one to get started!</div>
+        }
+
+        <!-- Applications to Review -->
+        <div class="section-head">
+          <h2>Applications to Review</h2>
         </div>
 
-        <!-- Recent Applications to Review -->
-        <div>
-          <h2 class="text-xl font-semibold text-[var(--foreground)] mb-4">Recent Applications to Review</h2>
-          <div class="bg-[var(--background)] border border-gray-200 rounded-lg overflow-hidden">
-            <table class="w-full">
+        <div class="table-wrap">
+          @if (recentApplications.length > 0) {
+            <table>
               <thead>
-                <tr class="border-b border-gray-200">
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Proposed Rate</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                <tr>
+                  <th>Student</th>
+                  <th>Job</th>
+                  <th>Proposed Rate</th>
+                  <th>Applied</th>
+                  <th>Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200">
+              <tbody>
                 @for (app of recentApplications; track app._id) {
                   <tr>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-[var(--foreground)]">{{ app.employeeName }}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-600">{{ getJobTitle(app) }}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-[var(--foreground)]">₹{{ app.proposedRate }}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-500">{{ app.appliedDate | formatDate }}</div>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                      <a [routerLink]="['/jobs', getJobId(app)]" class="text-sm hover:underline" style="color: var(--primary)">
-                        Review →
-                      </a>
-                    </td>
+                    <td><div class="td-name">{{ app.employeeName }}</div></td>
+                    <td><div class="td-job">{{ getJobTitle(app) }}</div></td>
+                    <td><div class="td-rate">₹{{ app.proposedRate }}</div></td>
+                    <td><div class="td-date">{{ app.appliedDate | formatDate }}</div></td>
+                    <td class="td-action"><a [routerLink]="['/jobs', getJobId(app)]">Review →</a></td>
                   </tr>
                 }
               </tbody>
             </table>
-            @if (recentApplications.length === 0) {
-              <div class="px-6 py-8 text-center text-gray-500">
-                No pending applications to review
-              </div>
-            }
-          </div>
+          } @else {
+            <div class="table-empty">No pending applications to review.</div>
+          }
         </div>
+
       </div>
     }
   `,

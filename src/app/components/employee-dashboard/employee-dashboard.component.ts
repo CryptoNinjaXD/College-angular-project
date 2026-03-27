@@ -10,92 +10,280 @@ import { StatsCardComponent } from '../stats-card/stats-card.component';
   selector: 'app-employee-dashboard',
   standalone: true,
   imports: [RouterLink, StatsCardComponent],
+  styles: [`
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    :host { display: block; font-family: 'DM Sans', sans-serif; }
+
+    /* ── WELCOME ── */
+    .welcome {
+      margin-bottom: 2rem;
+    }
+    .welcome h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.25rem;
+    }
+    .welcome h1 span { color: #e85d2f; }
+    .welcome p { font-size: 0.9rem; color: #999; font-weight: 300; margin: 0; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #ede9e3;
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stat-value.accent { color: #e85d2f; }
+    .stat-sub { font-size: 0.78rem; color: #bbb; font-weight: 300; margin-top: 0.3rem; }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .section-head h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .section-head a {
+      font-size: 0.82rem;
+      color: #e85d2f;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .section-head a:hover { text-decoration: underline; }
+
+    /* ── JOB CARDS ── */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .job-card {
+      background: #fff;
+      border: 1px solid #ede9e3;
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .job-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+    .job-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #111;
+      margin: 0;
+    }
+    .job-desc {
+      font-size: 0.82rem;
+      color: #aaa;
+      font-weight: 300;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .job-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .job-budget {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: #111;
+    }
+    .job-duration { color: #bbb; font-weight: 300; }
+    .btn-apply {
+      display: block;
+      text-align: center;
+      background: #111;
+      color: #fff;
+      padding: 0.6rem;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-apply:hover { background: #333; }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      background: #fff;
+      border: 1px solid #ede9e3;
+      border-radius: 16px;
+      padding: 3rem;
+      text-align: center;
+      color: #bbb;
+      font-size: 0.88rem;
+      font-weight: 300;
+      margin-bottom: 2rem;
+    }
+    .empty a { color: #e85d2f; text-decoration: none; font-weight: 500; }
+
+    /* ── APPLICATIONS LIST ── */
+    .app-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+    .app-item {
+      background: #fff;
+      border: 1px solid #ede9e3;
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .app-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #111;
+      margin: 0 0 0.2rem;
+    }
+    .app-meta { font-size: 0.78rem; color: #bbb; font-weight: 300; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .badge-pending  { background: #fef9c3; color: #854d0e; }
+    .badge-accepted { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-default  { background: #f3f4f6; color: #374151; }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .jobs-grid  { grid-template-columns: 1fr; }
+    }
+  `],
   template: `
-    <div class="space-y-6">
-      <!-- Welcome Section -->
-      <div>
-        <h1 class="text-2xl font-bold text-[var(--foreground)]">
-          Welcome back, {{ user.name }}!
-        </h1>
-        <p class="text-gray-500 mt-1">
-          Here's what's happening with your freelance journey
-        </p>
+    <div>
+      <!-- Welcome -->
+      <div class="welcome">
+        <h1>Hey, <span>{{ user.name }}</span> 👋</h1>
+        <p>Here's what's happening with your freelance journey</p>
       </div>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <app-stats-card title="Active Applications" [value]="activeApplications"
-          description="Awaiting response"
-          iconPath="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        <app-stats-card title="Completed Jobs" [value]="user.completedJobs || 0"
-          [trendValue]="15" [trendPositive]="true"
-          iconPath="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        <app-stats-card title="Total Earnings" [value]="'₹' + totalEarnings.toLocaleString()"
-          [trendValue]="8" [trendPositive]="true"
-          iconPath="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <app-stats-card title="Rating" [value]="user.rating || 'N/A'"
-          description="Based on client reviews"
-          iconPath="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Active Applications</div>
+          <div class="stat-value accent">{{ activeApplications }}</div>
+          <div class="stat-sub">Awaiting response</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed Jobs</div>
+          <div class="stat-value">{{ user.completedJobs || 0 }}</div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Earnings</div>
+          <div class="stat-value">₹{{ totalEarnings.toLocaleString() }}</div>
+          <div class="stat-sub">From accepted jobs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rating</div>
+          <div class="stat-value">{{ user.rating || '—' }}</div>
+          <div class="stat-sub">Client reviews</div>
+        </div>
       </div>
 
       <!-- New Opportunities -->
-      <div>
-        <h2 class="text-xl font-semibold text-[var(--foreground)] mb-4">New Opportunities</h2>
-        @if (recentJobs.length > 0) {
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            @for (job of recentJobs; track job._id) {
-              <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-shadow">
-                <h3 class="font-medium text-[var(--foreground)] mb-2">{{ job.title }}</h3>
-                <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ job.description }}</p>
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-sm font-medium text-[var(--foreground)]">₹{{ job.budget }}</span>
-                  <span class="text-sm text-gray-500">{{ job.duration }}</span>
-                </div>
-                <a [routerLink]="['/jobs', job._id, 'apply']"
-                  class="w-full block text-center py-2 px-4 text-white rounded-md text-sm font-medium transition-colors"
-                  style="background-color: var(--primary)">
-                  Quick Apply
-                </a>
-              </div>
-            }
-          </div>
-        } @else {
-          <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-8 text-center">
-            <p class="text-gray-500 mb-4">No new opportunities at the moment</p>
-            <a routerLink="/jobs" class="hover:underline font-medium" style="color: var(--primary)">Browse All Jobs</a>
-          </div>
-        }
+      <div class="section-head">
+        <h2>New Opportunities</h2>
+        <a routerLink="/jobs">Browse all →</a>
       </div>
 
-      <!-- Recent Applications -->
-      <div>
-        <h2 class="text-xl font-semibold text-[var(--foreground)] mb-4">Your Recent Applications</h2>
-        <div class="space-y-3">
-          @for (application of recentApplications; track application._id) {
-            @if (getJobFromApp(application); as job) {
-              <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-4">
-                <div class="flex justify-between items-start">
-                  <div class="flex-1">
-                    <h4 class="font-medium text-[var(--foreground)]">{{ job.title }}</h4>
-                    <p class="text-sm text-gray-500 mt-1">
-                      {{ job.company }} &bull; Applied {{ formatDateShort(application.appliedDate) }}
-                    </p>
-                  </div>
-                  <span class="px-2 py-1 text-xs rounded-full"
-                    [class]="getStatusClass(application.status)">
-                    {{ capitalize(application.status) }}
-                  </span>
-                </div>
+      @if (recentJobs.length > 0) {
+        <div class="jobs-grid">
+          @for (job of recentJobs; track job._id) {
+            <div class="job-card">
+              <div class="job-title">{{ job.title }}</div>
+              <div class="job-desc">{{ job.description }}</div>
+              <div class="job-meta">
+                <span class="job-budget">₹{{ job.budget }}</span>
+                <span class="job-duration">{{ job.duration }}</span>
               </div>
-            }
-          }
-          @if (applications.length === 0) {
-            <div class="bg-[var(--background)] border border-gray-200 rounded-lg p-8 text-center">
-              <p class="text-gray-500">You haven't applied to any jobs yet</p>
+              <a [routerLink]="['/jobs', job._id, 'apply']" class="btn-apply">Quick Apply</a>
             </div>
           }
         </div>
+      } @else {
+        <div class="empty">
+          No new opportunities at the moment.
+          <a routerLink="/jobs">Browse all jobs</a>
+        </div>
+      }
+
+      <!-- Recent Applications -->
+      <div class="section-head">
+        <h2>Recent Applications</h2>
       </div>
+
+      @if (applications.length > 0) {
+        <div class="app-list">
+          @for (application of recentApplications; track application._id) {
+            @if (getJobFromApp(application); as job) {
+              <div class="app-item">
+                <div>
+                  <div class="app-title">{{ job.title }}</div>
+                  <div class="app-meta">{{ job.company }} · Applied {{ formatDateShort(application.appliedDate) }}</div>
+                </div>
+                <span class="badge" [class]="getBadgeClass(application.status)">
+                  {{ capitalize(application.status) }}
+                </span>
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <div class="empty">You haven't applied to any jobs yet.</div>
+      }
     </div>
   `,
 })
@@ -124,15 +312,12 @@ export class EmployeeDashboardComponent implements OnInit {
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) {}
 
-  ngOnInit() {
-    this.fetchData();
-  }
+  ngOnInit() { this.fetchData(); }
 
   async fetchData() {
     try {
       const apps = await this.api.getApplications({ employeeId: this.user.id });
       this.applications = apps;
-
       const appliedJobIds = apps.map(a => typeof a.jobId === 'string' ? a.jobId : a.jobId?._id);
       const allJobs = await this.api.getJobs({ status: 'active' });
       this.recentJobs = allJobs.filter(j => !appliedJobIds.includes(j._id)).slice(0, 3);
@@ -156,12 +341,12 @@ export class EmployeeDashboardComponent implements OnInit {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  getStatusClass(status: string): string {
+  getBadgeClass(status: string): string {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'accepted': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'pending':  return 'badge badge-pending';
+      case 'accepted': return 'badge badge-accepted';
+      case 'rejected': return 'badge badge-rejected';
+      default:         return 'badge badge-default';
     }
   }
 }
